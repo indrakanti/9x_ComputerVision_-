@@ -28,6 +28,10 @@ jobs:
         working-directory: Projects/01_Basic_Autonomous_Drone
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /Projects/01_Basic_Autonomous_Drone/
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
