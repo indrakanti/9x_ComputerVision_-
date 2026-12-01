@@ -17,28 +17,53 @@ permissions:
   contents: read
 
 jobs:
+  source:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Archive project source only
+        run: tar -czf drone-source.tar.gz -C Projects/01_Basic_Autonomous_Drone .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drone-source
+          path: drone-source.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
   standalone:
+    needs: source
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-latest]
     runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        working-directory: Projects/01_Basic_Autonomous_Drone
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
-          sparse-checkout: |
-            /Projects/01_Basic_Autonomous_Drone/
-          sparse-checkout-cone-mode: false
+          name: drone-source
+      - name: Extract independent project
+        shell: bash
+        run: |
+          mkdir -p drone-project
+          tar -xzf drone-source.tar.gz -C drone-project
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install ".[dev]"
-      - run: python -m pip check
-      - run: python -m ruff check .
-      - run: python -m pytest
-      - run: python -m build
-      - run: python -m dronevision
-      - run: python lessons/01_python/example.py
+      - name: Install and verify dependencies
+        working-directory: drone-project
+        run: |
+          python -m pip install ".[dev]"
+          python -m pip check
+      - name: Lint and test
+        working-directory: drone-project
+        run: |
+          python -m ruff check .
+          python -m pytest
+      - name: Build and smoke test
+        working-directory: drone-project
+        run: |
+          python -m build
+          python -m dronevision
+          python lessons/01_python/example.py
