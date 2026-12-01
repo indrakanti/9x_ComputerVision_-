@@ -16,6 +16,17 @@ python -m build
 Labs 01–04 work without a drone. Lab 05 uses a synthetic image by default. Install optional camera and Tello dependencies with `python -m pip install -e ".[hardware]"`.
 On Windows, download the `drone-source` artifact from a successful Drone Project CI run and extract its tar.gz if full Git checkout fails due to legacy filenames.
 
+## Independent C++17 build
+From the project directory, with CMake and a C++17 compiler (Visual Studio Build Tools on Windows or GCC/Clang on Linux):
+```sh
+cmake -S . -B build
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+```
+Run `build/drone_demo` and `build/drone_udp` on Linux, or `build/Release/drone_demo.exe` and `build/Release/drone_udp.exe` with the Visual Studio generator.
+The C++ foundation is offline only: mock flight and local UDP; native Tello and OpenCV are planned.
+Python and C++ tracks are independently buildable. See [capstone acceptance plan](CAPSTONE.md).
+
 ## Curriculum
 See [course roadmap](COURSE.md) and [Lab 01](lessons/01_python/README.md).
 - [Lab 02 — Flight axes](lessons/02_drone_axes/README.md)
