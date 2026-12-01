@@ -24,7 +24,18 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 Run `build/drone_demo` and `build/drone_udp` on Linux, or `build/Release/drone_demo.exe` and `build/Release/drone_udp.exe` with the Visual Studio generator.
-The C++ foundation is offline only: mock flight and local UDP; native Tello and OpenCV are planned.
+Native Tello transport is now available. Run `tello_demo` with no arguments for help, or
+`tello_demo --battery` for a grounded hardware check after connecting to Tello Wi-Fi.
+Only in a supervised clear flight area use `--supervised-flight`.
+For OpenCV camera support install OpenCV development libraries (Ubuntu: `sudo apt install libopencv-dev`; Windows: provide an OpenCV CMake package with FFmpeg and GUI support), then:
+```sh
+cmake -S . -B build-camera -DDRONEVISION_CAMERA=ON
+cmake --build build-camera --config Release
+ctest --test-dir build-camera -C Release --output-on-failure
+```
+Run `camera_demo` for synthetic preview or `camera_demo --real` for a grounded Tello preview.
+Hardware transport and live video are unvalidated; use the mock and synthetic tests first.
+UDP request/reply uses fresh ephemeral source ports, no retries for movement, and bounded response waits. Tello firmware compatibility with this strategy must be checked on hardware.
 Python and C++ tracks are independently buildable. See [capstone acceptance plan](CAPSTONE.md).
 
 ## Curriculum
