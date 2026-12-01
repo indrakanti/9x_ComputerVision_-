@@ -13,10 +13,16 @@ python -m pytest
 python -m dronevision
 python -m build
 ```
-The initial lab requires no camera, network or drone. Future hardware labs will have separate dependencies and supervised flight instructions.
+Labs 01–04 work without a drone. Lab 05 uses a synthetic image by default. Install optional camera and Tello dependencies with `python -m pip install -e ".[hardware]"`.
+On Windows, download the `drone-source` artifact from a successful Drone Project CI run and extract its tar.gz if full Git checkout fails due to legacy filenames.
 
 ## Curriculum
 See [course roadmap](COURSE.md) and [Lab 01](lessons/01_python/README.md).
+- [Lab 02 — Flight axes](lessons/02_drone_axes/README.md)
+- [Lab 03 — UDP](lessons/03_udp/README.md)
+- [Lab 04 — First flight](lessons/04_first_flight/README.md)
+- [Lab 05 — Camera preview](lessons/05_camera/README.md)
+
 The capstone is planned, not yet implemented.
 
 ## Safety
