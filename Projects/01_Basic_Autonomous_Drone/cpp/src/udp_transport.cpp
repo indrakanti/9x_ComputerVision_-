@@ -73,7 +73,7 @@ public:
             throw std::runtime_error("Command send failed");
         char buffer[256]{};
         const auto n = recv(sock.fd, buffer, static_cast<int>(sizeof(buffer)), 0);
-        if (n <= 0 || n >= static_cast<decltype(n)>(sizeof(buffer)))
+        if (n <= 0 || static_cast<std::size_t>(n) >= sizeof(buffer))
             throw std::runtime_error("Missing or oversized Tello response");
         std::string reply(buffer, static_cast<std::size_t>(n));
         const auto last = reply.find_last_not_of(" \r\n\t");
