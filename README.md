@@ -56,6 +56,10 @@ The canonical classical course now covers:
 
 **Part 1 is complete at v1.0.0.** Learned/deep Computer Vision continues in **[9x ML Computer Vision](https://github.com/indrakanti/9x_ML_ComputerVision)**. Production C++ topics and applied projects may be revisited later as optional extensions, but they do not extend the numbered Part 1 sequence.
 
+## Applied Training Projects
+
+- [Basic Project 01 — Autonomous Drone](Projects/01_Basic_Autonomous_Drone/README.md): independent Python training project for students, from first flight to computer vision and DroneQuest. It has its own package, tests and CI; the classical C++ course is not a prerequisite.
+
 ## Learning Pattern
 
 A completed lesson should answer four questions:
