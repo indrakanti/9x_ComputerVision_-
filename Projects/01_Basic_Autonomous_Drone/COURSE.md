@@ -10,4 +10,4 @@ Each lab includes theory, runnable example, exercise, reference solution and an 
 | 5 | Landmarks, barriers, lost target, state machine, safety | Autonomous mission |
 | 6 | Integration, DroneQuest | Configurable capstone |
 
-Only the introductory Python lab is delivered in this PR. Hardware acceptance and competition rules verification are future work. A monocular camera alone cannot guarantee obstacle clearance.
+Stage 1 (labs 01–05) is implemented. The mock records commands; it is not a physics simulator. Physical flight and camera validation are outstanding. Hardware acceptance and competition rules verification are future work. A monocular camera alone cannot guarantee obstacle clearance.
