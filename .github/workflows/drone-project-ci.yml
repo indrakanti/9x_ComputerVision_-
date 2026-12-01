@@ -103,6 +103,15 @@ jobs:
       - name: CTest
         working-directory: drone-project
         run: ctest --test-dir build -C Release --output-on-failure
+      - name: Test native UDP transport on loopback
+        working-directory: drone-project
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            python cpp/tests/udp_integration.py build/Release/udp_probe.exe
+          else
+            python cpp/tests/udp_integration.py build/udp_probe
+          fi
       - name: Python and C++ command parity
         working-directory: drone-project
         shell: bash
@@ -113,3 +122,22 @@ jobs:
           else
             python cpp/tests/parity.py build/drone_demo
           fi
+
+  native-camera:
+    needs: source
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: drone-source
+      - run: |
+          mkdir -p drone-project
+          tar -xzf drone-source.tar.gz -C drone-project
+          sudo apt-get update
+          sudo apt-get install -y libopencv-dev
+      - name: Build and test OpenCV camera
+        working-directory: drone-project
+        run: |
+          cmake -S . -B build-camera -DDRONEVISION_CAMERA=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-camera --parallel
+          ctest --test-dir build-camera --output-on-failure

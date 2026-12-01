@@ -13,4 +13,4 @@ Each lab includes theory, runnable example, exercise, reference solution and an 
 Stage 1 (labs 01–05) is implemented. The mock records commands; it is not a physics simulator. Physical flight and camera validation are outstanding. Hardware acceptance and competition rules verification are future work. A monocular camera alone cannot guarantee obstacle clearance.
 
 ## Dual-language track
-Python is the beginner track; C++17 is the engineering track. Both will implement applicable algorithms and converge on independent capstone applications. Stage 1 native coverage includes target percentage, mock flight and local UDP. Native hardware transport and video streaming are not yet implemented. See [capstone acceptance plan](CAPSTONE.md).
+Python is the beginner track; C++17 is the engineering track. Both will implement applicable algorithms and converge on independent capstone applications. Stage 1 native coverage includes target percentage, mock flight and local UDP. Native command transport and optional OpenCV grounded camera preview are implemented; actual hardware validation remains outstanding. See [capstone acceptance plan](CAPSTONE.md).
