@@ -14,3 +14,5 @@ Stage 1 (labs 01–05) is implemented. The mock records commands; it is not a ph
 
 ## Dual-language track
 Python is the beginner track; C++17 is the engineering track. Both will implement applicable algorithms and converge on independent capstone applications. Stage 1 native coverage includes target percentage, mock flight and local UDP. Native command transport and optional OpenCV grounded camera preview are implemented; actual hardware validation remains outstanding. See [capstone acceptance plan](CAPSTONE.md).
+
+Stage 2 labs 06–07 are implemented in both languages: image layout, pixel indexing, resizing, RGB, grayscale and HSV. Labs 08–11 remain planned.
