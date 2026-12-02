@@ -45,6 +45,13 @@ See [course roadmap](COURSE.md) and [Lab 01](lessons/01_python/README.md).
 - [Lab 04 — First flight](lessons/04_first_flight/README.md)
 - [Lab 05 — Camera preview](lessons/05_camera/README.md)
 
+- [Lab 06 — Digital images](lessons/06_digital_images/README.md)
+- [Lab 07 — Color spaces](lessons/07_color_spaces/README.md)
+
+For offline Python vision labs install `python -m pip install -e ".[vision,dev]"`.
+For native vision build with `-DDRONEVISION_CAMERA=ON` and run `vision_demo pixels` or `vision_demo colors`.
+No drone or GUI is needed for these examples.
+
 The capstone is planned, not yet implemented.
 
 ## Safety

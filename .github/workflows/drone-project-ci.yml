@@ -54,7 +54,7 @@ jobs:
       - name: Install and verify dependencies
         working-directory: drone-project
         run: |
-          python -m pip install ".[dev]"
+          python -m pip install ".[dev,vision]"
           python -m pip check
       - name: Lint and test
         working-directory: drone-project
@@ -69,6 +69,8 @@ jobs:
           python lessons/01_python/example.py
           python lessons/03_udp/example.py
           python lessons/04_first_flight/example.py
+          python lessons/06_digital_images/example.py
+          python lessons/07_color_spaces/example.py
       - name: Verify optional hardware dependency installation
         working-directory: drone-project
         run: |
@@ -135,9 +137,17 @@ jobs:
           tar -xzf drone-source.tar.gz -C drone-project
           sudo apt-get update
           sudo apt-get install -y libopencv-dev
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Build and test OpenCV camera
         working-directory: drone-project
         run: |
           cmake -S . -B build-camera -DDRONEVISION_CAMERA=ON -DCMAKE_BUILD_TYPE=Release
           cmake --build build-camera --parallel
           ctest --test-dir build-camera --output-on-failure
+      - name: Compare Python and native image outputs
+        working-directory: drone-project
+        run: |
+          python -m pip install ".[vision]"
+          python cpp/tests/vision_parity.py build-camera/vision_demo
