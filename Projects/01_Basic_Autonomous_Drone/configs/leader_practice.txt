@@ -1,0 +1,19 @@
+# Training values ONLY; configure the actual unveiled target and protocol.
+# target_kind: 0 = HSV color, 1 = ArUco (DICT_4X4_50).
+target_kind 0
+h_min 22
+h_max 45
+sat_min 120
+val_min 100
+marker_id 7
+finish_id 42
+min_area 5
+desired_area 80
+max_area 160
+deadband 100
+kp 24
+ki 2
+kd 1
+forward 12
+loss_ms 2500
+run_seconds 115
