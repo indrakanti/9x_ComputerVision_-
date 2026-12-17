@@ -80,6 +80,12 @@ jobs:
           python lessons/16_pid/solution.py
           python lessons/17_smooth_follow/solution.py
           python lessons/18_control_metrics/solution.py
+          python -m dronevision.marker_demo demo
+          python -m dronevision.marker_demo calibration-demo
+          python lessons/19_camera_calibration/solution.py
+          python lessons/20_aruco/solution.py
+          python lessons/21_marker_pose/solution.py
+          python lessons/22_marker_navigation/solution.py
       - name: Verify optional hardware dependency installation
         working-directory: drone-project
         run: |
@@ -166,3 +172,4 @@ jobs:
           python cpp/tests/vision_parity.py build-camera/vision_demo
           python cpp/tests/target_parity.py build-camera/target_demo
           python cpp/tests/follow_vision_parity.py build-camera/follow_vision_demo
+          python cpp/tests/marker_parity.py build-camera/marker_demo
