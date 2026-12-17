@@ -16,3 +16,5 @@ Stage 1 (labs 01–05) is implemented. The mock records commands; it is not a ph
 Python is the beginner track; C++17 is the engineering track. Both will implement applicable algorithms and converge on independent capstone applications. Stage 1 native coverage includes target percentage, mock flight and local UDP. Native command transport and optional OpenCV grounded camera preview are implemented; actual hardware validation remains outstanding. See [capstone acceptance plan](CAPSTONE.md).
 
 Stage 2 labs 06–07 are implemented in both languages: image layout, pixel indexing, resizing, RGB, grayscale and HSV. Labs 08–11 implement color masking, morphology, contour localization and advisory coverage-based decisions. Real-world lighting calibration, distractor rejection and closed-loop control remain outstanding.
+
+Stage 3 labs 12–14 implement three bins, normalized centroid error, bounded RC-style advice, confirmation and target-loss handling, with a toy feedback model and a detector-to-controller frame replay. Proportional/PID control, frame freshness and real flight integration remain planned.
