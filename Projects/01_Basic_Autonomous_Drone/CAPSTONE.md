@@ -12,6 +12,12 @@ Safety gate also consumes battery, link health and frame freshness.
 Inputs: synthetic frames, recorded video and live camera. Outputs: logs, mock commands,
 and explicitly enabled real hardware commands.
 
+## Implemented mission-planning boundary
+Labs 27–30 provide an independent state machine and typed evidence adapter
+from color/marker/flow cues. The practice route is a configurable sequence,
+not the official competition course. Intent labels are not flight commands.
+No automatic motion or landing is connected to this state machine yet.
+
 ## Release gates (planned, not measured)
 - Offline replay: target acquisition, occlusion, false positives, target loss, start/end.
 - Fault injection: stale video, low battery, missing acknowledgement, cleanup.

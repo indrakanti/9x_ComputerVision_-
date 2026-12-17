@@ -91,6 +91,12 @@ jobs:
           python lessons/24_visual_motion/solution.py
           python lessons/25_barrier_cues/solution.py
           python lessons/26_perception_health/solution.py
+          python -m dronevision.mission_demo configs/practice_route.txt
+          python -m dronevision.mission_vision_demo
+          python lessons/27_mission_state/solution.py
+          python lessons/28_landmark_route/solution.py
+          python lessons/29_reacquisition/solution.py
+          python lessons/30_mission_replay/solution.py
       - name: Verify optional hardware dependency installation
         working-directory: drone-project
         run: |
@@ -143,10 +149,12 @@ jobs:
             python cpp/tests/parity.py build/Release/drone_demo.exe
             python cpp/tests/follow_parity.py build/Release/follow_demo.exe
             python cpp/tests/pid_parity.py build/Release/pid_demo.exe
+            python cpp/tests/mission_parity.py build/Release/mission_demo.exe
           else
             python cpp/tests/parity.py build/drone_demo
             python cpp/tests/follow_parity.py build/follow_demo
             python cpp/tests/pid_parity.py build/pid_demo
+            python cpp/tests/mission_parity.py build/mission_demo
           fi
 
   native-camera:
@@ -179,3 +187,4 @@ jobs:
           python cpp/tests/follow_vision_parity.py build-camera/follow_vision_demo
           python cpp/tests/marker_parity.py build-camera/marker_demo
           python cpp/tests/motion_parity.py build-camera/motion_demo
+          python cpp/tests/mission_vision_parity.py build-camera/mission_vision_demo

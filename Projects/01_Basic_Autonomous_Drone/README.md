@@ -72,6 +72,19 @@ See [course roadmap](COURSE.md) and [Lab 01](lessons/01_python/README.md).
 - [Lab 25 — Barrier cues](lessons/25_barrier_cues/README.md)
 - [Lab 26 — Perception health](lessons/26_perception_health/README.md)
 
+- [Lab 27 — Mission state machine](lessons/27_mission_state/README.md)
+- [Lab 28 — Ordered landmark routes](lessons/28_landmark_route/README.md)
+- [Lab 29 — Target loss and reacquisition](lessons/29_reacquisition/README.md)
+- [Lab 30 — Integrated vision replay](lessons/30_mission_replay/README.md)
+
+Run `python -m dronevision.mission_demo configs/practice_route.txt` or
+`build/mission_demo configs/practice_route.txt` for offline mission traces.
+With OpenCV, run `python -m dronevision.mission_vision_demo` or
+`build-camera/mission_vision_demo` to replay a generated-image course.
+The route is educational, not official Robofest layout. LAND_REQUEST is
+an intent, not a landing command. Battery/link supervision and live
+actuation remain future work.
+
 Run `python -m dronevision.motion_demo` or `build-camera/motion_demo` for
 eight offline motion/hazard scenarios. Pass two image paths and an output
 PNG to visualize accepted flow vectors. OBSERVE means no modeled warning,
