@@ -24,3 +24,7 @@ Stage 4 labs 19–22 cover calibration, ArUco detection and generation, metric p
 Stage 5 labs 27–30 implement ordered mission planning, configuration, bounded acquisition/recovery, arrival confirmation, deadlines and a generated-image vision-to-mission replay. Labs 31–34 add an independent dual-language flight-intent supervisor, preflight permissions, bounded RC, watchdogs, landing confirmation and fault injection. Labs 35–37 integrate image perception, mission, supervisor and a command adapter; a supervised opt-in Tello host supports Python and C++ engines. Final competition configuration and physical hardware validation remain outstanding.
 
 Stage 6 labs 38–40 add configurable Follow-the-Leader control, a practice visual finish protocol, deterministic evaluation and competition commissioning. The official event mode is not yet cleared for flight: the actual target and protocols, hands-off flight-state observation and field validation are outstanding.
+
+Stage 6 final acceptance extension: hands-off session orchestration, conservative
+SDK-state observation, raw trace capture and physical-evidence validation.
+The hands-off host is experimental and blocked without reviewed measured evidence.

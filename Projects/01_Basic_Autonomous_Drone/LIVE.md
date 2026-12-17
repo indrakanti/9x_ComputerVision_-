@@ -98,3 +98,9 @@ The existing operator heartbeat, airborne and ground confirmation controls still
 apply. This is explicitly **not a competition run mode**, because the 2027 rules
 restrict touching the host once flight begins. Do not bypass supervision checks
 or manufacture telemetry timestamps to simulate compliance. See COMPETITION.md.
+
+For instructor-supervised physical evidence capture, optionally add
+`--qualification-log unique-raw-trial.jsonl`. It records raw SDK telemetry and
+actual transition-send times; it does not provide independent ground truth.
+See [HANDS_OFF.md](HANDS_OFF.md) for annotation and review. The separate
+experimental hands-off host never uses practice heartbeat keys.
