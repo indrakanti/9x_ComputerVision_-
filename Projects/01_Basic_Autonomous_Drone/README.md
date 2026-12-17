@@ -134,3 +134,19 @@ validated; passing CI is not permission to fly.
 
 ## Safety
 Use propeller guards and an adult-supervised clear indoor flight area. Never run flight code near people. Test perception and control offline first. A zero velocity command is not a guaranteed collision avoidance mechanism.
+
+
+## DroneQuest 2027 Follow-the-Leader track (labs 38–40)
+
+The fixed-waypoint capstone is a training lab, not the competition task.
+Use the configurable leader target and practice finish signal:
+
+```bash
+python -m dronevision.leader_replay --profile configs/leader_practice.txt
+python -m dronevision.leader_benchmark --profile configs/leader_practice.txt
+```
+
+Both languages implement the continuous follower. The native OpenCV build includes
+`leader_worker`; the Python host can run it in **supervised practice only**.
+See [COMPETITION.md](COMPETITION.md) for the rules mapping, score calculator,
+workshop instructions and outstanding prerequisites for a competition run.

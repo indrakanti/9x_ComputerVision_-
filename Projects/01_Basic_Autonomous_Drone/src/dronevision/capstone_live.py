@@ -9,6 +9,8 @@ import cv2
 import numpy as np
 
 from dronevision.capstone import Controller, command_for
+from dronevision.leader import load_profile
+from dronevision.leader_vision import LeaderEngine
 from dronevision.markers import load_camera
 from dronevision.mission import load_route
 from dronevision.mission_vision import sample_from_frames
@@ -114,11 +116,14 @@ class NativeEngine:
 
 
 def run(args):
-    route, camera = load_route(args.route), load_camera(args.calibration)
+    camera = load_camera(args.calibration)
+    route = load_route(args.route) if args.route else None
+    profile = load_profile(args.leader_profile) if args.leader_profile else None
     if camera.width > 3840 or camera.height > 2160:
         raise ValueError("Calibration resolution exceeds frame limit")
-    engine = (NativeEngine(args.native_worker, args.route, args.calibration)
-              if args.native_worker else PythonEngine(route, camera))
+    engine = (NativeEngine(args.native_worker, args.leader_profile or args.route, args.calibration)
+              if args.native_worker else LeaderEngine(profile) if profile
+              else PythonEngine(route, camera))
     executor = ThreadPoolExecutor(max_workers=1)
     io = None
     decoder = None
@@ -212,7 +217,9 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true")
-    parser.add_argument("--route", required=True)
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--route")
+    modes.add_argument("--leader-profile", help="Supervised practice only; not competition mode")
     parser.add_argument("--calibration", required=True)
     parser.add_argument("--native-worker")
     parser.add_argument("--operator-confirm", action="store_true")

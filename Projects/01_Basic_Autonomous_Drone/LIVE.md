@@ -79,3 +79,22 @@ remains possible; there is no general obstacle avoidance. CI covers offline
 generated images, protocol loopback, native worker IPC and command parity, not
 the physical aircraft. Do not use autonomous motion until the commissioning
 and hardware acceptance gates are completed.
+
+
+## Configurable Follow-the-Leader practice
+
+The shared host can load a leader profile instead of the earlier waypoint route.
+This uses PID yaw and area-based forward control; no blind search or backward
+motion is commanded. The profile holds a separate test finish-marker ID.
+It is not an announced start/end procedure.
+
+```bash
+python -m dronevision.capstone_live --live --operator-confirm --leader-profile configs/leader_practice.txt --calibration path/to/actual-camera.yml
+```
+
+For native CV/control, build the camera configuration and add
+`--native-worker build-camera/leader_worker` (Windows: Release directory).
+The existing operator heartbeat, airborne and ground confirmation controls still
+apply. This is explicitly **not a competition run mode**, because the 2027 rules
+restrict touching the host once flight begins. Do not bypass supervision checks
+or manufacture telemetry timestamps to simulate compliance. See COMPETITION.md.

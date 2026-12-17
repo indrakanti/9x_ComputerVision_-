@@ -37,3 +37,11 @@ The safety supervisor now converts mission intent to bounded RC or landing inten
 - Student can explain and independently adjust permitted settings.
 
 Winning cannot be guaranteed. Hardware and rule compliance must be demonstrated.
+
+
+## 2027 Follow-the-Leader release gate
+[COMPETITION.md](COMPETITION.md) maps the published V2 rules to the new leader
+controller and identifies remaining evidence. The old fixed-waypoint route is
+not the competition task. The keyboard-based host in LIVE.md is supervised
+practice only, not a rules-compliant competition run. Never treat the scripted
+benchmark as a judged score or physical validation.
