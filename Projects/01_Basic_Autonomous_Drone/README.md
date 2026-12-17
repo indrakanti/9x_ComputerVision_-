@@ -57,6 +57,15 @@ See [course roadmap](COURSE.md) and [Lab 01](lessons/01_python/README.md).
 - [Lab 13 — Centroid and RC advice](lessons/13_centroid_rc/README.md)
 - [Lab 14 — Feedback and target loss](lessons/14_feedback/README.md)
 
+- [Lab 15 — Proportional steering](lessons/15_proportional/README.md)
+- [Lab 16 — PID control and tuning](lessons/16_pid/README.md)
+- [Lab 17 — Smooth target following](lessons/17_smooth_follow/README.md)
+- [Lab 18 — Closed-loop evaluation](lessons/18_control_metrics/README.md)
+
+Run `python -m dronevision.pid_demo > pid-python.csv` or
+`build/pid_demo > pid-cpp.csv` to compare P/PID numerical traces plus
+loss/stop replay. All controller advice is offline only.
+
 Run `python -m dronevision.follow_demo` or `build/follow_demo` for a toy feedback simulation and target-loss replay. With vision installed, `python -m dronevision.follow_vision_demo` or `build-camera/follow_vision_demo` runs the detector-to-controller pipeline on generated frames. On Windows use the Release executable directory when applicable. All outputs are advisory; no drone connection is made.
 
 Run the integrated offline detector with `python -m dronevision.target_demo --scene far` or `target_demo far target-output-cpp` after enabling the native camera build. The labels HOLD, STOP and APPROACH are advisory, never aircraft commands.
