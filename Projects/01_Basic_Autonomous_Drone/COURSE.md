@@ -20,3 +20,5 @@ Stage 2 labs 06–07 are implemented in both languages: image layout, pixel inde
 Stage 3 labs 12–14 implement three bins, normalized centroid error, bounded RC-style advice, confirmation and target-loss handling, with a toy feedback model and a detector-to-controller frame replay. Labs 15–18 implement bounded P/PID control, conditional anti-windup, slew-limited following advice and deterministic control metrics. Frame freshness and real flight integration remain planned.
 
 Stage 4 labs 19–22 cover calibration, ArUco detection and generation, metric pose estimation and marker-navigation advice on synthetic scenes and calibrated still images. Labs 23–26 add sparse optical flow, robust similarity motion, limited colored barrier/expansion cues and metadata freshness checks. General obstacle detection, AI, physical Tello validation and mission/safety integration remain planned.
+
+Stage 5 labs 27–30 implement ordered mission planning, configuration, bounded acquisition/recovery, arrival confirmation, deadlines and a generated-image vision-to-mission replay. Independent flight safety supervision and actual aircraft actuation remain planned.

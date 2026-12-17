@@ -1,0 +1,4 @@
+# Educational route only; not official competition layout.
+marker 7
+yellow
+marker 8
