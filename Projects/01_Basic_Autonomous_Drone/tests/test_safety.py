@@ -2,7 +2,7 @@ from dataclasses import replace
 from unittest import TestCase
 
 from dronevision.mission import Decision
-from dronevision.safety import Limits, RC, Request, Supervisor, mission_request
+from dronevision.safety import RC, Limits, Request, Supervisor, mission_request
 from dronevision.safety_demo import healthy, scenarios
 
 
