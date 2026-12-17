@@ -92,6 +92,11 @@ jobs:
           python lessons/25_barrier_cues/solution.py
           python lessons/26_perception_health/solution.py
           python -m dronevision.mission_demo configs/practice_route.txt
+          python -m dronevision.safety_demo
+          python lessons/31_preflight/solution.py
+          python lessons/32_watchdogs/solution.py
+          python lessons/33_landing/solution.py
+          python lessons/34_fault_injection/solution.py
           python -m dronevision.mission_vision_demo
           python lessons/27_mission_state/solution.py
           python lessons/28_landmark_route/solution.py
@@ -150,11 +155,13 @@ jobs:
             python cpp/tests/follow_parity.py build/Release/follow_demo.exe
             python cpp/tests/pid_parity.py build/Release/pid_demo.exe
             python cpp/tests/mission_parity.py build/Release/mission_demo.exe
+            python cpp/tests/safety_parity.py build/Release/safety_demo.exe
           else
             python cpp/tests/parity.py build/drone_demo
             python cpp/tests/follow_parity.py build/follow_demo
             python cpp/tests/pid_parity.py build/pid_demo
             python cpp/tests/mission_parity.py build/mission_demo
+            python cpp/tests/safety_parity.py build/safety_demo
           fi
 
   native-camera:
