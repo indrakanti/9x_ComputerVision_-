@@ -53,6 +53,12 @@ See [course roadmap](COURSE.md) and [Lab 01](lessons/01_python/README.md).
 - [Lab 10 — Contours](lessons/10_contours/README.md)
 - [Lab 11 — Target area](lessons/11_target_area/README.md)
 
+- [Lab 12 — Three-segment steering](lessons/12_three_bins/README.md)
+- [Lab 13 — Centroid and RC advice](lessons/13_centroid_rc/README.md)
+- [Lab 14 — Feedback and target loss](lessons/14_feedback/README.md)
+
+Run `python -m dronevision.follow_demo` or `build/follow_demo` for a toy feedback simulation and target-loss replay. With vision installed, `python -m dronevision.follow_vision_demo` or `build-camera/follow_vision_demo` runs the detector-to-controller pipeline on generated frames. On Windows use the Release executable directory when applicable. All outputs are advisory; no drone connection is made.
+
 Run the integrated offline detector with `python -m dronevision.target_demo --scene far` or `target_demo far target-output-cpp` after enabling the native camera build. The labels HOLD, STOP and APPROACH are advisory, never aircraft commands.
 
 For offline Python vision labs install `python -m pip install -e ".[vision,dev]"`.

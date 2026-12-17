@@ -73,6 +73,8 @@ jobs:
           python lessons/07_color_spaces/example.py
           python -m dronevision.target_demo --scene far
           python -m dronevision.target_demo --scene near
+          python -m dronevision.follow_demo
+          python -m dronevision.follow_vision_demo
       - name: Verify optional hardware dependency installation
         working-directory: drone-project
         run: |
@@ -123,8 +125,10 @@ jobs:
           python -m pip install .
           if [ "${{ runner.os }}" = "Windows" ]; then
             python cpp/tests/parity.py build/Release/drone_demo.exe
+            python cpp/tests/follow_parity.py build/Release/follow_demo.exe
           else
             python cpp/tests/parity.py build/drone_demo
+            python cpp/tests/follow_parity.py build/follow_demo
           fi
 
   native-camera:
@@ -154,3 +158,4 @@ jobs:
           python -m pip install ".[vision]"
           python cpp/tests/vision_parity.py build-camera/vision_demo
           python cpp/tests/target_parity.py build-camera/target_demo
+          python cpp/tests/follow_vision_parity.py build-camera/follow_vision_demo

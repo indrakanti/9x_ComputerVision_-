@@ -48,3 +48,10 @@ def test_tie_and_hole():
     mask[7:9, 7:9] = 0
     target = locate(mask)
     assert target is not None and target.bbox == (25, 5, 10, 10)
+
+
+def test_vision_follow_trace():
+    from dronevision.follow_demo import replay
+    from dronevision.follow_vision_demo import vision_trace
+
+    assert vision_trace() == replay()
