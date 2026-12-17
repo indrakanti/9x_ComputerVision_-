@@ -75,6 +75,11 @@ jobs:
           python -m dronevision.target_demo --scene near
           python -m dronevision.follow_demo
           python -m dronevision.follow_vision_demo
+          python -m dronevision.pid_demo
+          python lessons/15_proportional/solution.py
+          python lessons/16_pid/solution.py
+          python lessons/17_smooth_follow/solution.py
+          python lessons/18_control_metrics/solution.py
       - name: Verify optional hardware dependency installation
         working-directory: drone-project
         run: |
@@ -126,9 +131,11 @@ jobs:
           if [ "${{ runner.os }}" = "Windows" ]; then
             python cpp/tests/parity.py build/Release/drone_demo.exe
             python cpp/tests/follow_parity.py build/Release/follow_demo.exe
+            python cpp/tests/pid_parity.py build/Release/pid_demo.exe
           else
             python cpp/tests/parity.py build/drone_demo
             python cpp/tests/follow_parity.py build/follow_demo
+            python cpp/tests/pid_parity.py build/pid_demo
           fi
 
   native-camera:
