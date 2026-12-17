@@ -62,6 +62,17 @@ See [course roadmap](COURSE.md) and [Lab 01](lessons/01_python/README.md).
 - [Lab 17 — Smooth target following](lessons/17_smooth_follow/README.md)
 - [Lab 18 — Closed-loop evaluation](lessons/18_control_metrics/README.md)
 
+- [Lab 19 — Camera geometry and calibration](lessons/19_camera_calibration/README.md)
+- [Lab 20 — ArUco marker detection](lessons/20_aruco/README.md)
+- [Lab 21 — Metric marker pose](lessons/21_marker_pose/README.md)
+- [Lab 22 — Marker-guided navigation advice](lessons/22_marker_navigation/README.md)
+
+Run `python -m dronevision.marker_demo demo` or `build-camera/marker_demo demo`.
+These replay eight synthetic scenes. See Lab 19 for a shared OpenCV YAML
+calibration file and Lab 22 for actual offline image input. Native OpenCV
+must include calib3d and aruco (on Ubuntu, install libopencv-dev).
+No physical Tello intrinsics are assumed.
+
 Run `python -m dronevision.pid_demo > pid-python.csv` or
 `build/pid_demo > pid-cpp.csv` to compare P/PID numerical traces plus
 loss/stop replay. All controller advice is offline only.

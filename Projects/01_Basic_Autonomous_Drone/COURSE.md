@@ -18,3 +18,5 @@ Python is the beginner track; C++17 is the engineering track. Both will implemen
 Stage 2 labs 06–07 are implemented in both languages: image layout, pixel indexing, resizing, RGB, grayscale and HSV. Labs 08–11 implement color masking, morphology, contour localization and advisory coverage-based decisions. Real-world lighting calibration, distractor rejection and closed-loop control remain outstanding.
 
 Stage 3 labs 12–14 implement three bins, normalized centroid error, bounded RC-style advice, confirmation and target-loss handling, with a toy feedback model and a detector-to-controller frame replay. Labs 15–18 implement bounded P/PID control, conditional anti-windup, slew-limited following advice and deterministic control metrics. Frame freshness and real flight integration remain planned.
+
+Stage 4 labs 19–22 cover calibration, ArUco detection and generation, metric pose estimation and marker-navigation advice on synthetic scenes and calibrated still images. Real Tello validation, optical flow, AI and mission/safety integration remain planned.
