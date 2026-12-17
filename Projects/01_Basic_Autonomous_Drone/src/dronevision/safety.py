@@ -63,6 +63,7 @@ class Status:
     landing_ok: bool = False
     abort: bool = False
     transport_fault: bool = False
+    flight_observed_at: float | None = None
 
 
 @dataclass(frozen=True)
@@ -110,12 +111,17 @@ class Supervisor:
     def fresh(self, timestamp: float, now: float) -> bool:
         return isfinite(timestamp) and 0 <= timestamp <= now <= timestamp+self.limits.telemetry_age
 
+    @staticmethod
+    def observed(status: Status) -> float:
+        return (status.telemetry_at if status.flight_observed_at is None
+                else status.flight_observed_at)
+
     def landing(self, now: float, status: Status, link: bool,
                 telemetry: bool) -> SafetyDecision:
         if self.land_sent and status.transport_fault:
             return self.fault("landing_transport_fault")
         if (self.land_sent and telemetry and status.flight == "GROUND"
-                and status.telemetry_at > self.land_command_at):
+                and self.land_command_at < self.observed(status) <= now):
             self.state = "LANDED"
             return self.emit("WAIT", "ground_confirmed")
         if now-self.transition_at >= self.limits.transition_timeout:
@@ -159,6 +165,7 @@ class Supervisor:
             if request.action != "TAKEOFF":
                 return self.emit("WAIT", "disarmed")
             if not (link and telemetry and frame and status.flight == "GROUND"
+                    and self.fresh(self.observed(status), now)
                     and status.battery >= self.limits.takeoff_battery and status.operator_ok
                     and status.clearance_ok and status.landing_ok
                     and not status.abort and not status.transport_fault):
@@ -186,7 +193,7 @@ class Supervisor:
         if self.state == "TAKING_OFF":
             if now-self.transition_at >= self.limits.transition_timeout:
                 return self.begin_landing(now, status, link, telemetry, "takeoff_unconfirmed")
-            if status.flight == "AIRBORNE" and status.telemetry_at > self.transition_at:
+            if status.flight == "AIRBORNE" and self.transition_at < self.observed(status) <= now:
                 self.state = "ACTIVE"
                 return self.emit("HOLD", "airborne_confirmed")
             return self.emit("WAIT", "await_airborne")

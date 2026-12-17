@@ -35,13 +35,16 @@ SafetyDecision Supervisor::fault(const std::string& reason) {
     state_="FAULT"; reason_=reason;
     return emit("OPERATOR_REQUIRED",reason_);
 }
+double Supervisor::observed(const Status& s) {
+    return s.flight_observed_at.value_or(s.telemetry_at);
+}
 bool Supervisor::fresh(double timestamp,double now) const {
     return std::isfinite(timestamp) && timestamp>=0 && now>=timestamp &&
            now<=timestamp+limits_.telemetry_age;
 }
 SafetyDecision Supervisor::landing(double now,const Status& s,bool link,bool telemetry) {
     if (land_sent_ && s.transport_fault) return fault("landing_transport_fault");
-    if (land_sent_ && telemetry && s.flight=="GROUND" && s.telemetry_at>land_command_at_) {
+    if (land_sent_ && telemetry && s.flight=="GROUND" && observed(s)>land_command_at_ && observed(s)<=now) {
         state_="LANDED";
         return emit("WAIT","ground_confirmed");
     }
@@ -73,7 +76,7 @@ SafetyDecision Supervisor::update(double now,const Status& s,const Request& requ
             return begin_landing(now,s,link,telemetry,"unexpected_airborne");
         if (request.action!="TAKEOFF") return emit("WAIT","disarmed");
         if (!(link && telemetry && frame && s.flight=="GROUND" &&
-              s.battery>=limits_.takeoff_battery && s.operator_ok && s.clearance_ok && s.landing_ok &&
+              fresh(observed(s),now) && s.battery>=limits_.takeoff_battery && s.operator_ok && s.clearance_ok && s.landing_ok &&
               !s.abort && !s.transport_fault)) return emit("WAIT","preflight_rejected");
         state_="TAKING_OFF"; transition_at_=flight_at_=now;
         return emit("TAKEOFF","preflight_passed");
@@ -90,7 +93,7 @@ SafetyDecision Supervisor::update(double now,const Status& s,const Request& requ
     if (state_=="TAKING_OFF") {
         if (now-transition_at_>=limits_.transition_timeout)
             return begin_landing(now,s,link,telemetry,"takeoff_unconfirmed");
-        if (s.flight=="AIRBORNE" && s.telemetry_at>transition_at_) { state_="ACTIVE"; return emit("HOLD","airborne_confirmed"); }
+        if (s.flight=="AIRBORNE" && observed(s)>transition_at_ && observed(s)<=now) { state_="ACTIVE"; return emit("HOLD","airborne_confirmed"); }
         return emit("WAIT","await_airborne");
     }
     if (s.flight!="AIRBORNE") return begin_landing(now,s,link,telemetry,"flight_state_uncertain");

@@ -111,7 +111,26 @@ No drone or GUI is needed for these examples.
 ## Flight supervisor (labs 31–34)
 Run `python -m dronevision.safety_demo` or `build/safety_demo` (Windows: `build/Release/safety_demo.exe`). Both produce the same 20-row simulated fault trace. CI verifies native/Python parity and acceptance tests without drone hardware. Study the preflight, bounded RC, stale video, lost link, low battery, and landing cases. See [CAPSTONE.md](CAPSTONE.md) for the integration contract.
 
-The capstone aircraft application is planned, not yet implemented.
+## Integrated capstone (labs 35–37)
+
+First run the offline generated-image practice course:
+
+```bash
+python -m pip install -e ".[vision,dev]"
+python -m dronevision.capstone_replay
+cmake -S . -B build-camera -DDRONEVISION_CAMERA=ON
+cmake --build build-camera --config Release
+ctest --test-dir build-camera -C Release --output-on-failure
+```
+
+Run `build-camera/capstone_replay` (Windows: `build-camera/Release/capstone_replay.exe`)
+for the C++ equivalent. The course records commands without transmitting them.
+The red barrier example aborts and requests landing.
+
+The opt-in live host supports either the Python engine or the full native OpenCV,
+mission and safety engine through a local binary worker. See [LIVE.md](LIVE.md)
+before attempting supervised hardware commissioning. No physical flight has been
+validated; passing CI is not permission to fly.
 
 ## Safety
 Use propeller guards and an adult-supervised clear indoor flight area. Never run flight code near people. Test perception and control offline first. A zero velocity command is not a guaranteed collision avoidance mechanism.
