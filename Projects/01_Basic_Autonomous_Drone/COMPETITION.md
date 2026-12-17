@@ -22,7 +22,7 @@ the timed preparation period excludes outside help and internet/AI tools.
 | End behavior | Separate centered marker seen in three fresh frames requests landing as a **practice** example. Must be replaced/configured to the revealed protocol; marker visibility is not proof of crossing the end line. |
 | Timing | Practice mission deadline 115 s by default reserves five seconds for the landing transition; this is not a measured landing time guarantee. |
 | Two rounds | Practice scoring consumes human-observed results, not inferred banner crossings. Reset drops previously earned points in the trial record; see official scorecard. |
-| No normal host interaction after takeoff | **Outstanding**. Current hardware practice host needs operator heartbeat and independent visual takeoff/ground confirmations; do not disable these. A validated independent flight-state observer and event-specific autonomous start/end integration are required. |
+| No normal host interaction after takeoff | A separate experimental hands-off host is implemented with a qualified-sensor gate. Actual physical evidence, announced protocol and organizer approval remain outstanding. The practice host still requires heartbeat and visual confirmations; do not disable these. See HANDS_OFF.md. |
 | Real flight safety and rules | **Outstanding**. Monocular vision cannot prove clearance, course containment, passing an entire banner or touchdown. Test under qualified supervision and obtain organizer approval before entering. |
 
 The controller may stop/land rather than complete an unsafe or uncertain run.

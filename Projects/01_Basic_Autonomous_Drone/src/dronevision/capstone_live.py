@@ -1,9 +1,10 @@
 """Opt-in supervised hardware host for Python or native C++ capstone engines."""
 import argparse
+import json
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock, Thread
-from time import monotonic
+from time import monotonic, sleep
 
 import cv2
 import numpy as np
@@ -132,9 +133,14 @@ def run(args):
     grounded = False
     error = None
     abort = False
+    log = None
+    recorded = -1.0
     try:
         io = TelloIO()
         io.setup("command")
+        if args.qualification_log:
+            log = open(args.qualification_log, "x", encoding="utf-8")
+            print("Aircraft serial for evidence:", io.serial())
         io.setup("streamon")
         decoder = Decoder()
         print("c approve clear flight/landing area; x revoke; SPACE supervision heartbeat")
@@ -163,6 +169,10 @@ def run(args):
                 abort = True
             start = key == ord("t")
             io.poll()
+            if log is not None and io.state_packet is not None and io.state_at > recorded:
+                recorded = io.state_at
+                log.write(json.dumps({"at": recorded, "packet": io.state_packet.decode("ascii")})
+                          +"\n")
             now = monotonic()
             if image is not None and image.shape != (camera.height, camera.width, 3):
                 seq, stamp, image = -1, -1.0, None
@@ -177,8 +187,21 @@ def run(args):
             if command == "takeoff" and monotonic()-stamp > .25:
                 raise RuntimeError("Preflight became stale before dispatch")
             io.emit(command)
+            if log is not None and command in ("takeoff", "land"):
+                log.write(json.dumps({"at": monotonic(), "command": command})+"\n")
             if state == "LANDED":
                 grounded = True
+                if log is not None:
+                    # Evidence after observed touchdown; no motion commands.
+                    until = monotonic()+2
+                    while monotonic() < until:
+                        io.poll()
+                        if io.state_packet is not None and io.state_at > recorded:
+                            recorded = io.state_at
+                            log.write(json.dumps({
+                                "at": recorded, "packet": io.state_packet.decode("ascii")
+                            })+"\n")
+                        sleep(.08)
                 break
             if state == "FAULT" or action == "OPERATOR_REQUIRED":
                 print("OPERATOR REQUIRED: check aircraft; no safe state is assumed.", flush=True)
@@ -206,6 +229,8 @@ def run(args):
             else:
                 print("Ground NOT confirmed. Operator must recover the aircraft.")
             io.close()
+        if log is not None:
+            log.close()
         if decoder is not None:
             decoder.close()
         engine.close()
@@ -222,6 +247,7 @@ def main():
     modes.add_argument("--leader-profile", help="Supervised practice only; not competition mode")
     parser.add_argument("--calibration", required=True)
     parser.add_argument("--native-worker")
+    parser.add_argument("--qualification-log", help="Exclusive raw JSONL file, no truth labels")
     parser.add_argument("--operator-confirm", action="store_true")
     args = parser.parse_args()
     if not args.live or not args.operator_confirm:

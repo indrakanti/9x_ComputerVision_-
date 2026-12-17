@@ -150,3 +150,9 @@ Both languages implement the continuous follower. The native OpenCV build includ
 `leader_worker`; the Python host can run it in **supervised practice only**.
 See [COMPETITION.md](COMPETITION.md) for the rules mapping, score calculator,
 workshop instructions and outstanding prerequisites for a competition run.
+
+## Hands-off candidate and qualification
+
+See [HANDS_OFF.md](HANDS_OFF.md) for the experimental one-start execution path,
+independent-of-ACK observer and actual physical-evidence gates. No qualification
+data ships with the project; live hands-off flight is blocked by default.

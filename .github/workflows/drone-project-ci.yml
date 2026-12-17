@@ -97,6 +97,8 @@ jobs:
           python -m dronevision.leader_benchmark
           python -m dronevision.leader_replay
           python -m dronevision.capstone_live --help
+          python -m dronevision.competition_live --help
+          python -m dronevision.qualification --help
           python lessons/31_preflight/solution.py
           python lessons/32_watchdogs/solution.py
           python lessons/33_landing/solution.py
@@ -202,3 +204,4 @@ jobs:
           python cpp/tests/capstone_parity.py build-camera/capstone_replay
           python cpp/tests/capstone_worker_parity.py build-camera/capstone_worker
           python cpp/tests/leader_worker_parity.py build-camera/leader_worker
+          python cpp/tests/hands_off_parity.py build-camera/leader_worker

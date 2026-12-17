@@ -45,3 +45,7 @@ controller and identifies remaining evidence. The old fixed-waypoint route is
 not the competition task. The keyboard-based host in LIVE.md is supervised
 practice only, not a rules-compliant competition run. Never treat the scripted
 benchmark as a judged score or physical validation.
+
+The separate hands-off candidate is implemented in competition_live.py, sharing
+the same Python/native worker contract. See HANDS_OFF.md. Offline tests do not
+qualify the sensor observer or the aircraft; physical evidence remains required.

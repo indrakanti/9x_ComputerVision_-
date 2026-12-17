@@ -25,6 +25,7 @@ class TelloIO:
         self.pending = []
         self.battery = -1
         self.state_at = -1.0
+        self.state_packet = None
         self.fault = False
         self.takeoff_sent = self.land_sent = False
         try:
@@ -45,6 +46,17 @@ class TelloIO:
             sock.send(command.encode("ascii"))
             if sock.recv(256).strip() != b"ok":
                 raise RuntimeError(f"Tello rejected {command}")
+
+    def serial(self):
+        """Read hardware identity before arming; unsupported devices fail closed."""
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.settimeout(3)
+            sock.connect(self.endpoint)
+            sock.send(b"sn?")
+            value = sock.recv(256).decode("ascii").strip()
+            if not 6 <= len(value) <= 64 or not value.isalnum() or value.lower() == "error":
+                raise RuntimeError("Unrecognized aircraft serial")
+            return value
 
     def emit(self, command):
         if not command:
@@ -81,20 +93,26 @@ class TelloIO:
     def poll(self):
         # Bounded drain; discard heavily backlogged samples rather than refreshing them.
         latest = None
+        received = False
         for _ in range(64):
             try:
                 packet, source = self.state_socket.recvfrom(2048)
             except BlockingIOError:
                 break
             if source[0] == self.host:
+                received = True
                 try:
-                    latest = battery_from_state(packet)
+                    latest = (battery_from_state(packet), packet)
                 except (ValueError, UnicodeError):
                     latest = None
         else:
             latest = None
+            received = True
+        if latest is None and received:
+            self.state_packet = None
         if latest is not None:
-            self.battery, self.state_at = latest, monotonic()
+            self.battery, self.state_packet = latest
+            self.state_at = monotonic()
         for sock, deadline in self.pending[:]:
             try:
                 reply = sock.recv(256).strip()
