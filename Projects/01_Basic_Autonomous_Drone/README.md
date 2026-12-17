@@ -67,6 +67,16 @@ See [course roadmap](COURSE.md) and [Lab 01](lessons/01_python/README.md).
 - [Lab 21 — Metric marker pose](lessons/21_marker_pose/README.md)
 - [Lab 22 — Marker-guided navigation advice](lessons/22_marker_navigation/README.md)
 
+- [Lab 23 — Sparse optical flow](lessons/23_optical_flow/README.md)
+- [Lab 24 — Robust visual motion](lessons/24_visual_motion/README.md)
+- [Lab 25 — Barrier cues](lessons/25_barrier_cues/README.md)
+- [Lab 26 — Perception health](lessons/26_perception_health/README.md)
+
+Run `python -m dronevision.motion_demo` or `build-camera/motion_demo` for
+eight offline motion/hazard scenarios. Pass two image paths and an output
+PNG to visualize accepted flow vectors. OBSERVE means no modeled warning,
+not obstacle clearance. Native OpenCV also requires the video component.
+
 Run `python -m dronevision.marker_demo demo` or `build-camera/marker_demo demo`.
 These replay eight synthetic scenes. See Lab 19 for a shared OpenCV YAML
 calibration file and Lab 22 for actual offline image input. Native OpenCV
