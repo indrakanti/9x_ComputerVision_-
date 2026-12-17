@@ -9,15 +9,15 @@ from dronevision.mission_vision import sample_from_frames
 
 
 def frame(waypoint: Waypoint, near: bool, hazard: bool = False) -> np.ndarray:
-    image = np.full((480, 640, 3), 35, dtype=np.uint8)
+    image = np.full((480, 640, 3), 255, dtype=np.uint8)
     for y in range(25, 441, 35):
         for x in range(25, 601, 39):
-            shade = 100+(x*3+y*7)%150
+            shade = 25+(x*3+y*7)%90
             cv2.rectangle(image, (x, y), (x+10, y+10), (shade, shade, shade), -1)
     if waypoint.kind == "marker":
         side = 240 if near else 120
         x, y = (640-side)//2, (480-side)//2
-        image[y-15:y+side+15, x-15:x+side+15] = 255
+        image[y-45:y+side+45, x-45:x+side+45] = 255
         image[y:y+side, x:x+side] = cv2.cvtColor(
             generate_marker(waypoint.marker_id, side), cv2.COLOR_GRAY2BGR)
     else:

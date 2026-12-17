@@ -4,14 +4,14 @@
 
 using namespace dronevision;
 static cv::Mat frame(const Waypoint& waypoint,bool near,bool hazard=false) {
-    cv::Mat image(480,640,CV_8UC3,cv::Scalar(35,35,35));
+    cv::Mat image(480,640,CV_8UC3,cv::Scalar(255,255,255));
     for (int y=25;y<=440;y+=35) for (int x=25;x<=600;x+=39) {
-        const int shade=100+(x*3+y*7)%150;
+        const int shade=25+(x*3+y*7)%90;
         cv::rectangle(image,{x,y},{x+10,y+10},cv::Scalar(shade,shade,shade),-1);
     }
     if (waypoint.kind=="marker") {
         const int side=near?240:120,x=(640-side)/2,y=(480-side)/2;
-        image(cv::Rect(x-15,y-15,side+30,side+30)).setTo(cv::Scalar(255,255,255));
+        image(cv::Rect(x-45,y-45,side+90,side+90)).setTo(cv::Scalar(255,255,255));
         cv::Mat bgr;
         cv::cvtColor(generate_marker(waypoint.marker_id,side),bgr,cv::COLOR_GRAY2BGR);
         bgr.copyTo(image(cv::Rect(x,y,side,side)));
