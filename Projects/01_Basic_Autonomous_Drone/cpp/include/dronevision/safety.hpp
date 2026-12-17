@@ -25,6 +25,7 @@ struct Status {
     std::int64_t frame_sequence;
     double frame_at;
     bool operator_ok=false,clearance_ok=false,landing_ok=false,abort=false,transport_fault=false;
+    std::optional<double> flight_observed_at=std::nullopt;
 };
 struct SafetyDecision {
     std::string state,action,reason;
@@ -38,6 +39,7 @@ public:
 private:
     SafetyDecision emit(const std::string& action,const std::string& reason,RC rc={}) const;
     SafetyDecision fault(const std::string& reason);
+    static double observed(const Status& status);
     bool fresh(double timestamp,double now) const;
     SafetyDecision landing(double now,const Status& status,bool link,bool telemetry);
     SafetyDecision begin_landing(double now,const Status& status,bool link,bool telemetry,

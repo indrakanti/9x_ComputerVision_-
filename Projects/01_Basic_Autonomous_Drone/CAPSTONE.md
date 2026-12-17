@@ -16,14 +16,14 @@ and explicitly enabled real hardware commands.
 Labs 27–30 provide an independent state machine and typed evidence adapter
 from color/marker/flow cues. The practice route is a configurable sequence,
 not the official competition course. Intent labels are not flight commands.
-The safety supervisor now converts mission intent to bounded RC or landing intent. No automatic motion or landing is connected to aircraft transport yet.
+The safety supervisor now converts mission intent to bounded RC or landing intent. The opt-in live host now maps supervised intents to one-shot UDP commands and bounded RC, with either Python or C++ perception and control. The offline default records commands without transmitting them. Physical validation remains outstanding.
 
 ## Supervisor contract (labs 31–34)
 - Call update on a fixed-rate monotonic scheduler, even if the video stops.
 - TAKEOFF / LAND are one-shot intents; WAIT emits no command. HOLD emits zero RC only in the active state; RC emits bounded motion. OPERATOR_REQUIRED is an alert, not an aircraft command.
 - Use actual independently observed flight state and timestamp, not command ACKs or cached height alone. Do not fabricate operator/clearance/landing approval, fresh link, or frame timestamps.
 - If the link or approved landing area is unavailable, do not claim that landing or hover succeeded. The operator must follow an agreed recovery procedure.
-- Default battery, timing and RC limits are educational starting values, not validated Tello limits. No sensor or watchdog here proves obstacle clearance. The next integration must validate transport scheduling, telemetry and observation semantics.
+- Default battery, timing and RC limits are educational starting values, not validated Tello limits. No sensor or watchdog here proves obstacle clearance. Hardware commissioning must validate transport scheduling, telemetry and observation semantics. See [LIVE.md](LIVE.md).
 
 ## Release gates (planned, not measured)
 - Offline replay: target acquisition, occlusion, false positives, target loss, start/end.

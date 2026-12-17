@@ -93,6 +93,8 @@ jobs:
           python lessons/26_perception_health/solution.py
           python -m dronevision.mission_demo configs/practice_route.txt
           python -m dronevision.safety_demo
+          python -m dronevision.capstone_replay
+          python -m dronevision.capstone_live --help
           python lessons/31_preflight/solution.py
           python lessons/32_watchdogs/solution.py
           python lessons/33_landing/solution.py
@@ -195,3 +197,5 @@ jobs:
           python cpp/tests/marker_parity.py build-camera/marker_demo
           python cpp/tests/motion_parity.py build-camera/motion_demo
           python cpp/tests/mission_vision_parity.py build-camera/mission_vision_demo
+          python cpp/tests/capstone_parity.py build-camera/capstone_replay
+          python cpp/tests/capstone_worker_parity.py build-camera/capstone_worker
