@@ -48,6 +48,13 @@ See [course roadmap](COURSE.md) and [Lab 01](lessons/01_python/README.md).
 - [Lab 06 — Digital images](lessons/06_digital_images/README.md)
 - [Lab 07 — Color spaces](lessons/07_color_spaces/README.md)
 
+- [Lab 08 — HSV masking](lessons/08_hsv_masking/README.md)
+- [Lab 09 — Morphology](lessons/09_morphology/README.md)
+- [Lab 10 — Contours](lessons/10_contours/README.md)
+- [Lab 11 — Target area](lessons/11_target_area/README.md)
+
+Run the integrated offline detector with `python -m dronevision.target_demo --scene far` or `target_demo far target-output-cpp` after enabling the native camera build. The labels HOLD, STOP and APPROACH are advisory, never aircraft commands.
+
 For offline Python vision labs install `python -m pip install -e ".[vision,dev]"`.
 For native vision build with `-DDRONEVISION_CAMERA=ON` and run `vision_demo pixels` or `vision_demo colors`.
 No drone or GUI is needed for these examples.
