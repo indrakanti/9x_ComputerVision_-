@@ -54,4 +54,24 @@ int main() {
             show("clock_fault",a.update(0,healthy(0,3)));
         }
     }
+    Supervisor b;
+    b.update(0,healthy(0,1,"GROUND"),{"TAKEOFF",{}});
+    s=healthy(2,2); s.flight_observed_at=.1;
+    show("stale_takeoff",b.update(2,s));
+    show("fresh_takeoff",b.update(2.25,healthy(2.25,3)));
+    s=healthy(3.25,4); s.flight_observed_at=2.25;
+    show("air_age_boundary",b.update(3.25,s,{"MOVE",{0,10,0,0}}));
+    s=healthy(3.5,5); s.flight_observed_at=2.25;
+    show("stale_active",b.update(3.5,s,{"MOVE",{0,10,0,0}}));
+    s=healthy(5,6,"GROUND"); s.flight_observed_at=3.75;
+    show("stale_ground",b.update(5,s));
+    s=healthy(5.5,7,"GROUND"); s.flight_observed_at=4.5;
+    show("ground_age_boundary",b.update(5.5,s));
+    Supervisor c;
+    c.update(0,healthy(0,1,"GROUND"),{"TAKEOFF",{}});
+    c.update(1,healthy(1,2));
+    c.update(2,healthy(2,3),{"LAND",{}});
+    show("late_ground",c.update(7,healthy(7,4,"GROUND")));
+    show("late_ground_latched",c.update(8,healthy(8,5,"GROUND"),{"TAKEOFF",{}}));
 }
+

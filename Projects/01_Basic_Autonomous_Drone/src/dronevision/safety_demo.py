@@ -48,6 +48,26 @@ def scenarios():
         else:
             yield "clock_fault", sup.update(0, healthy(0, 3))
 
+    sup = Supervisor()
+    sup.update(0, healthy(0, 1, "GROUND"), Request("TAKEOFF"))
+    yield "stale_takeoff", sup.update(2, replace(healthy(2, 2), flight_observed_at=.1))
+    yield "fresh_takeoff", sup.update(2.25, healthy(2.25, 3))
+    yield "air_age_boundary", sup.update(
+        3.25, replace(healthy(3.25, 4), flight_observed_at=2.25), Request("MOVE", RC(0, 10)))
+    yield "stale_active", sup.update(
+        3.5, replace(healthy(3.5, 5), flight_observed_at=2.25), Request("MOVE", RC(0, 10)))
+    yield "stale_ground", sup.update(
+        5, replace(healthy(5, 6, "GROUND"), flight_observed_at=3.75))
+    yield "ground_age_boundary", sup.update(
+        5.5, replace(healthy(5.5, 7, "GROUND"), flight_observed_at=4.5))
+
+    sup = Supervisor()
+    sup.update(0, healthy(0, 1, "GROUND"), Request("TAKEOFF"))
+    sup.update(1, healthy(1, 2))
+    sup.update(2, healthy(2, 3), Request("LAND"))
+    yield "late_ground", sup.update(7, healthy(7, 4, "GROUND"))
+    yield "late_ground_latched", sup.update(8, healthy(8, 5, "GROUND"), Request("TAKEOFF"))
+
 
 def main():
     for name, d in scenarios():
@@ -58,3 +78,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

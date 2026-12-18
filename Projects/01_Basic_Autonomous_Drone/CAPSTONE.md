@@ -22,6 +22,8 @@ The safety supervisor now converts mission intent to bounded RC or landing inten
 - Call update on a fixed-rate monotonic scheduler, even if the video stops.
 - TAKEOFF / LAND are one-shot intents; WAIT emits no command. HOLD emits zero RC only in the active state; RC emits bounded motion. OPERATOR_REQUIRED is an alert, not an aircraft command.
 - Use actual independently observed flight state and timestamp, not command ACKs or cached height alone. Do not fabricate operator/clearance/landing approval, fresh link, or frame timestamps.
+- Ground/airborne evidence has its own timestamp and must be fresh (default maximum age one second), finite, non-future and strictly after the applicable transition intent for post-command confirmation. A synchronous offline status may omit this timestamp only when its label was observed at telemetry time; live adapters must supply it explicitly.
+- The takeoff/landing transition deadline is exclusive (default five seconds). A late observation cannot convert a timed-out landing into LANDED. Cached, stale or invalid flight evidence cannot authorize active movement. If evidence becomes uncertain during active flight, the supervisor requests landing subject to the existing link/area rules.
 - If the link or approved landing area is unavailable, do not claim that landing or hover succeeded. The operator must follow an agreed recovery procedure.
 - Default battery, timing and RC limits are educational starting values, not validated Tello limits. No sensor or watchdog here proves obstacle clearance. Hardware commissioning must validate transport scheduling, telemetry and observation semantics. See [LIVE.md](LIVE.md).
 
@@ -49,3 +51,4 @@ benchmark as a judged score or physical validation.
 The separate hands-off candidate is implemented in competition_live.py, sharing
 the same Python/native worker contract. See HANDS_OFF.md. Offline tests do not
 qualify the sensor observer or the aircraft; physical evidence remains required.
+
