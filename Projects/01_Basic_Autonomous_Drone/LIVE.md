@@ -71,6 +71,11 @@ rather than pretending a landing is safe. Escape requests landing after launch.
 Do not exit on the assumption a command was delivered.
 
 Both takeoff and landing are one-shot intents; neither is retried automatically.
+Command-specific errors (send, rejected/missing/late ACK or unresolved response
+at cleanup) are reported and persist for the session. A response error while
+landing does not stop bounded observation of independently confirmed ground.
+The operator must respond to alerts; the host never assumes a safe state from
+an ACK, and a faulted session exits unsuccessfully even if ground is observed.
 The host does best-effort one-shot landing on an unexpected host exception only
 if takeoff was attempted, no prior landing request, inbound state fresh and the
 operator-approved area remains clear. On uncertain flight state, link loss or

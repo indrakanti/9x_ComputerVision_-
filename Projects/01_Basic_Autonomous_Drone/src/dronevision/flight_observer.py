@@ -6,6 +6,9 @@ is mandatory before the label is used in the hands-off hardware host.
 from dataclasses import dataclass
 from math import isfinite
 
+MAX_PACKET_GAP = .3
+MAX_SAMPLE_AGE = .35
+
 
 @dataclass(frozen=True)
 class Telemetry:
@@ -86,7 +89,7 @@ class FlightObserver:
         self.result = Observation()
 
     def update(self, now: float, sample: Telemetry | None) -> Observation:
-        if (not isfinite(now) or sample is None or not 0 <= now-sample.at <= .35):
+        if (not isfinite(now) or sample is None or not 0 <= now-sample.at <= MAX_SAMPLE_AGE):
             self.invalidate()
             return self.result
         if self.last is not None:
@@ -95,7 +98,7 @@ class FlightObserver:
             if sample.at < self.last.at or sample.motor_time < self.last.motor_time:
                 self.invalidate()
                 return self.result
-            if sample.at-self.last.at > .3:
+            if sample.at-self.last.at > MAX_PACKET_GAP:
                 self.invalidate()
             elif sample.at-self.last.at < .04:
                 self.invalidate()
@@ -135,3 +138,4 @@ class FlightObserver:
             if self.phase == "LAUNCH":
                 self.phase = "FLIGHT"
         return self.result
+

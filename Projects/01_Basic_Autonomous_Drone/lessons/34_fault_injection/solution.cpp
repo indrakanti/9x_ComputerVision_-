@@ -13,6 +13,10 @@ int main() {
     a.update(1,healthy(1,2));
     a.update(2,healthy(2,3),{"LAND",{}});
     auto s=healthy(3,4); s.transport_fault=true;
-    require(a.update(3,s).state=="FAULT");
-    require(a.update(4,healthy(4,5,"GROUND"),{"TAKEOFF",{}}).action=="OPERATOR_REQUIRED");
+    const auto d=a.update(3,s);
+    require(d.state=="LANDING" && d.action=="OPERATOR_REQUIRED");
+    s=healthy(4,5,"GROUND"); s.transport_fault=true;
+    require(a.update(4,s).state=="LANDED");
+    require(a.update(5,healthy(5,6,"GROUND"),{"TAKEOFF",{}}).action=="WAIT");
 }
+

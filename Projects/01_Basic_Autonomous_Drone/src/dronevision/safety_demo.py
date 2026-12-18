@@ -42,6 +42,8 @@ def scenarios():
         elif scenario == "transport":
             sup.update(2, healthy(2, 3), Request("LAND"))
             yield "transport_fault", sup.update(3, replace(healthy(3, 4), transport_fault=True))
+            yield "transport_ground", sup.update(
+                4, replace(healthy(4, 5, "GROUND"), transport_fault=True))
         elif scenario == "timeout":
             sup.update(2, healthy(2, 3), Request("LAND"))
             yield "land_timeout", sup.update(7, healthy(7, 4))

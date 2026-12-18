@@ -47,6 +47,8 @@ int main() {
             a.update(2,healthy(2,3),{"LAND",{}});
             s=healthy(3,4); s.transport_fault=true;
             show("transport_fault",a.update(3,s));
+            s=healthy(4,5,"GROUND"); s.transport_fault=true;
+            show("transport_ground",a.update(4,s));
         } else if (scenario=="timeout") {
             a.update(2,healthy(2,3),{"LAND",{}});
             show("land_timeout",a.update(7,healthy(7,4)));
