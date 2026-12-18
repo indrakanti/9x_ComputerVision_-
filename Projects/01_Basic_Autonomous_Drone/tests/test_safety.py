@@ -23,6 +23,7 @@ class TestSafety(TestCase):
             "link_lost": "OPERATOR_REQUIRED", "link_return": "LAND", "link_wait": "WAIT",
             "frame_hold": "HOLD", "frame_land": "LAND", "battery_land": "LAND",
             "area_lost": "OPERATOR_REQUIRED", "transport_fault": "OPERATOR_REQUIRED",
+            "transport_ground": "WAIT",
             "land_timeout": "OPERATOR_REQUIRED", "clock_fault": "OPERATOR_REQUIRED",
             "stale_takeoff": "WAIT", "fresh_takeoff": "HOLD", "air_age_boundary": "RC",
             "stale_active": "LAND", "stale_ground": "WAIT", "ground_age_boundary": "WAIT",
@@ -33,7 +34,9 @@ class TestSafety(TestCase):
         assert all(d.rc == RC() for d in results.values() if d.action != "RC")
         assert results["old_ground"].state == "LANDING"
         assert results["ground"].state == results["no_rearm"].state == "LANDED"
-        assert results["land_timeout"].state == results["transport_fault"].state == "FAULT"
+        assert results["land_timeout"].state == "FAULT"
+        assert results["transport_fault"].state == "LANDING"
+        assert results["transport_ground"].state == "LANDED"
         assert results["stale_ground"].state == "LANDING"
         assert results["ground_age_boundary"].state == "LANDED"
         assert results["late_ground"].state == results["late_ground_latched"].state == "FAULT"
@@ -163,3 +166,26 @@ class TestSafety(TestCase):
                 d = sup.update(now, replace(healthy(now, 2), flight_observed_at=4.75))
                 self.assertEqual(d.state, expected)
                 self.assertEqual(d.rc, RC())
+
+    def test_persistent_transport_fault_does_not_abandon_landing_monitor(self):
+        sup = Supervisor()
+        sup.update(0, healthy(0, 1, "GROUND"), Request("TAKEOFF"))
+        failed = replace(healthy(1, 2, "UNKNOWN"), transport_fault=True)
+        d = sup.update(1, failed)
+        self.assertEqual((d.state, d.action), ("LANDING", "LAND"))
+        d = sup.update(2, replace(healthy(2, 3), transport_fault=True))
+        self.assertEqual((d.state, d.action, d.rc), ("LANDING", "OPERATOR_REQUIRED", RC()))
+        # An error ACK is neither proof of failure to land nor proof of touchdown.
+        d = sup.update(3, replace(healthy(3, 4, "GROUND"), transport_fault=True))
+        self.assertEqual((d.state, d.action), ("LANDED", "WAIT"))
+
+    def test_landing_fault_remains_bounded(self):
+        sup = Supervisor()
+        sup.update(0, healthy(0, 1, "GROUND"), Request("TAKEOFF"))
+        sup.update(1, healthy(1, 2))
+        sup.update(2, healthy(2, 3), Request("LAND"))
+        for t in (3, 6.999):
+            d = sup.update(t, replace(healthy(t, int(t*10)), transport_fault=True))
+            self.assertEqual((d.state, d.action), ("LANDING", "OPERATOR_REQUIRED"))
+        d = sup.update(7, replace(healthy(7, 70, "GROUND"), transport_fault=True))
+        self.assertEqual((d.state, d.reason), ("FAULT", "landing_unconfirmed"))

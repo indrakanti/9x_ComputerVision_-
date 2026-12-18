@@ -56,6 +56,8 @@ collect evidence. Practice with guards, an empty bounded course, a known clear
 landing area and a documented recovery procedure. First test all behavior
 grounded (propulsion-disabled test fixture where appropriate). The log captures
 received raw SDK state and the actual send-time of takeoff/land requests.
+It also records command-specific transport faults and rejected telemetry polls,
+which disqualify the trial.
 It does not label ground truth and includes two seconds of grounded telemetry
 after the operator-observed landing. Use an independently synchronized video
 or other validated flight-state reference, not the SDK or its ACK, to annotate
@@ -69,9 +71,15 @@ times must be preserved. Example record shapes below are illustrational only:
 ```
 
 Review trace against the same observer. The qualification evaluator rejects
-false-positive labels, missed transitions, confirmation latency above two
-seconds, duplicates, mutated evidence, unsafe/intervened trials, nonphysical
-manifests, and fewer than 90% complete among at least twenty independent trials.
+false-positive labels, missed transitions, stale pre-command evidence,
+confirmation at or after the five-second command deadline, and confirmation
+latency above two seconds from the first independent truth observation of the
+transition (UNKNOWN annotations do not restart the clock).
+After launch it rejects packet gaps above 0.3 seconds, loss of confirmed airborne
+or ground evidence, and recorded transport/telemetry failures. It also rejects duplicate
+trace hashes or video references, mutated evidence, unsafe/intervened trials,
+nonphysical manifests, and fewer than 90% complete among at least twenty
+independent trials.
 These are **project gates**, not official competition scoring. If they cannot
 be met, do not enable hands-off flight. Actual sensor/decoder latency, video
 freshness, range, obstacle clearance, containment, and safe landing need
@@ -96,7 +104,8 @@ The instructor must assemble a manifest containing:
   of the fingerprint utility. A code/config/worker change invalidates review.
 - trials: at least twenty distinct reviewed trace records, each with trace
   (path relative to manifest), sha256 (SHA-256 of the annotated file),
-  video_reference (independent recording reference), safe=true only if
+  video_reference (unique independent recording or a distinct timestamped segment
+  reference within a longer recording), safe=true only if
   the observer verifies no unsafe events, intervention=false only if no
   unplanned intervention, and complete=true/false based on actual task.
   Normal supervised practice confirmation keys are not unplanned interventions;
@@ -122,3 +131,4 @@ manifest and fingerprints before opening sockets, then checks the actual SDK
 serial before streaming or issuing flight commands. No software-only test or
 generated replay can populate the manifest. The host does not count passed
 barriers or confirm official scores. Verify actual final result with judges.
+

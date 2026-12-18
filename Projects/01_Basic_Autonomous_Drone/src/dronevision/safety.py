@@ -137,8 +137,6 @@ class Supervisor:
 
     def landing(self, now: float, status: Status, link: bool,
                 telemetry: bool) -> SafetyDecision:
-        if self.land_sent and status.transport_fault:
-            return self.fault("landing_transport_fault")
         # The exclusive deadline applies to the decision time, not the packet time.
         if now-self.transition_at >= self.limits.transition_timeout:
             return self.fault("landing_unconfirmed")
@@ -153,6 +151,10 @@ class Supervisor:
             self.land_sent = True
             self.land_command_at = now
             return self.emit("LAND", self.reason)
+        if status.transport_fault:
+            # A failed command response does not establish actual flight state.
+            # Escalate without retrying or abandoning the bounded ground monitor.
+            return self.emit("OPERATOR_REQUIRED", "transport_fault_await_ground")
         return self.emit("WAIT", "await_ground")
 
     def begin_landing(self, now: float, status: Status, link: bool,

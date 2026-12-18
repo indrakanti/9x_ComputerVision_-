@@ -12,7 +12,7 @@ from dronevision.leader import load_profile
 from dronevision.leader_vision import LeaderEngine
 from dronevision.markers import load_camera
 from dronevision.qualification import check_release
-from dronevision.tello_io import TelloIO
+from dronevision.tello_io import TelloIO, report_command_faults
 
 
 def run(args):
@@ -33,6 +33,7 @@ def run(args):
     terminal = False
     error = False
     finish_requested = False
+    reported_faults = set()
     try:
         io = TelloIO()
         io.setup("command")
@@ -52,6 +53,7 @@ def run(args):
                 break
             start = key == ord("t") and not session.start_used
             io.poll()
+            report_command_faults(io, reported_faults)
             now = monotonic()
             if image is not None and image.shape != (camera.height, camera.width, 3):
                 seq, stamp, image = -1, -1., None
@@ -102,13 +104,14 @@ def run(args):
             else:
                 print("Ground not confirmed. Do not assume aircraft is safe.")
             io.close()
+            report_command_faults(io, reported_faults)
         if decoder is not None:
             decoder.close()
         engine.close()
         executor.shutdown(wait=False, cancel_futures=True)
         cv2.destroyAllWindows()
-    return 0 if not error and ((terminal and finish_requested) or io is None
-                               or not io.takeoff_sent) else 1
+    return 0 if (not error and (io is None or not io.fault)
+                 and ((terminal and finish_requested) or io is None or not io.takeoff_sent)) else 1
 
 
 def main():
@@ -129,3 +132,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

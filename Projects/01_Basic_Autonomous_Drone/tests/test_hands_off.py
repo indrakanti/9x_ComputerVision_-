@@ -23,7 +23,7 @@ class ScriptEngine:
                 str(d.mission.waypoint), command_for(d.safety))
 
 
-def run_trace(engine, stop=False):
+def run_trace(engine, stop=False, fault_at=None):
     session = HandsOffSession(engine, Permit(True, True, True))
     rows = []
     for i in range(65):
@@ -32,7 +32,8 @@ def run_trace(engine, stop=False):
         motor = int(i >= 16)
         image = "finish" if 25 <= i <= 28 else "target"
         result = session.tick(t, t, packet(air, motor), i, t, image,
-                              start=i in (15, 23), stop=stop and i == 25)
+                              start=i in (15, 23), stop=stop and i == 25,
+                              transport_fault=fault_at is not None and i >= fault_at)
         rows.append(result)
         if result[-1] in ("takeoff", "land"):
             session.sent(result[-1], t+.001)
@@ -63,3 +64,14 @@ class TestHandsOff(TestCase):
             t = i/10
             r = c.tick(t, t, packet(), i, t, "target", start=True)
             self.assertEqual(r[-1], "")
+
+
+    def test_transport_failure_latches_without_abandoning_ground_observation(self):
+        for fault_at in (17, 25, 29):
+            with self.subTest(fault_at=fault_at):
+                rows = run_trace(ScriptEngine(), fault_at=fault_at)
+                self.assertEqual(rows[-1][0], "LANDED")
+                self.assertEqual(sum(r[-1] == "takeoff" for r in rows), 1)
+                self.assertEqual(sum(r[-1] == "land" for r in rows), 1)
+                self.assertFalse(any(r[-1].startswith("rc") for r in rows[fault_at:]))
+                self.assertTrue(any(r[1] == "OPERATOR_REQUIRED" for r in rows[fault_at:]))

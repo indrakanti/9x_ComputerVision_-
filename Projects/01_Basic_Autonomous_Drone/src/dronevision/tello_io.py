@@ -1,4 +1,5 @@
 """Shared supervised Tello UDP host. No command retry; no flight state inference."""
+import json
 import socket
 from time import monotonic
 
@@ -26,7 +27,8 @@ class TelloIO:
         self.battery = -1
         self.state_at = -1.0
         self.state_packet = None
-        self.fault = False
+        self.state_rejected = False
+        self._command_faults = {}
         self.takeoff_sent = self.land_sent = False
         try:
             self.state_socket.bind(("0.0.0.0", state_port))
@@ -36,6 +38,15 @@ class TelloIO:
         except OSError:
             self.close()
             raise
+
+    @property
+    def command_faults(self):
+        """Latched per-command error reasons; a later successful ACK cannot clear them."""
+        return dict(self._command_faults)
+
+    @property
+    def fault(self):
+        return bool(self._command_faults)
 
     def setup(self, command):
         if command not in ("command", "streamon", "streamoff"):
@@ -70,15 +81,17 @@ class TelloIO:
                 if self.land_sent:
                     raise RuntimeError("Landing already attempted")
                 self.land_sent = True
-            sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            sock = None
             try:
+                sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
                 sock.connect(self.endpoint)
                 sock.setblocking(False)
                 sock.send(command.encode("ascii"))
-                self.pending.append((sock, monotonic()+5))
+                self.pending.append((command, sock, monotonic()+5))
             except OSError:
-                sock.close()
-                self.fault = True
+                if sock is not None:
+                    sock.close()
+                self._command_faults[command] = "send_error"
                 raise
         elif command.startswith("rc "):
             parts = command.split()
@@ -86,7 +99,11 @@ class TelloIO:
                 raise ValueError("Invalid RC command")
             if not self.takeoff_sent or self.land_sent:
                 raise RuntimeError("RC outside requested flight")
-            self.rc_socket.send(command.encode("ascii"))
+            try:
+                self.rc_socket.send(command.encode("ascii"))
+            except OSError:
+                self._command_faults["rc"] = "send_error"
+                raise
         else:
             raise ValueError("Unknown command")
 
@@ -94,6 +111,7 @@ class TelloIO:
         # Bounded drain; discard heavily backlogged samples rather than refreshing them.
         latest = None
         received = False
+        self.state_rejected = False
         for _ in range(64):
             try:
                 packet, source = self.state_socket.recvfrom(2048)
@@ -110,26 +128,46 @@ class TelloIO:
             received = True
         if latest is None and received:
             self.state_packet = None
+            self.state_rejected = True
         if latest is not None:
             self.battery, self.state_packet = latest
             self.state_at = monotonic()
-        for sock, deadline in self.pending[:]:
-            try:
-                reply = sock.recv(256).strip()
-            except BlockingIOError:
-                if monotonic() < deadline:
+        for command, sock, deadline in self.pending[:]:
+            # No receive timestamp is available: fail closed at the observation deadline,
+            # even if a response has been queued in the socket.
+            reason = "ack_timeout"
+            if monotonic() < deadline:
+                try:
+                    reply = sock.recv(256).strip()
+                except BlockingIOError:
                     continue
-                reply = b""
-            except OSError:
-                reply = b""
-            if reply != b"ok":
-                self.fault = True
+                except OSError:
+                    reason = "receive_error"
+                else:
+                    if monotonic() < deadline:
+                        reason = None if reply == b"ok" else "ack_rejected"
+            if reason is not None:
+                self._command_faults[command] = reason
             sock.close()
-            self.pending.remove((sock, deadline))
+            self.pending.remove((command, sock, deadline))
 
     def close(self):
-        for sock, _ in self.pending:
+        for command, sock, _ in self.pending:
             sock.close()
+            # Closing an unresolved command does not imply a successful response.
+            self._command_faults.setdefault(command, "ack_unobserved")
         self.pending.clear()
         self.state_socket.close()
         self.rc_socket.close()
+
+
+def report_command_faults(io, reported, log=None):
+    """Report each latched fault once; qualification traces must record it."""
+    for command, reason in io.command_faults.items():
+        if command in reported:
+            continue
+        print(f"Transport fault: {command}: {reason}; verify aircraft independently", flush=True)
+        if log is not None:
+            log.write(json.dumps({"at": monotonic(), "transport_fault": command,
+                                  "reason": reason})+"\n")
+        reported.add(command)

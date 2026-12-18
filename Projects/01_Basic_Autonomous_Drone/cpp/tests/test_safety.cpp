@@ -105,6 +105,21 @@ int main() {
         d=t.update(now,st);
         require(d.state==(now<5?"ACTIVE":"LANDING") && d.rc.forward==0);
     }
+    for (bool confirmed:{false,true}) {
+        Supervisor t;
+        t.update(0,healthy(0,1,"GROUND"),{"TAKEOFF",{}});
+        st=healthy(1,2,"UNKNOWN"); st.transport_fault=true;
+        d=t.update(1,st);
+        require(d.state=="LANDING" && d.action=="LAND");
+        st=healthy(2,3); st.transport_fault=true;
+        d=t.update(2,st);
+        require(d.state=="LANDING" && d.action=="OPERATOR_REQUIRED"
+                && d.reason=="transport_fault_await_ground" && d.rc.forward==0);
+        st=healthy(confirmed?3:6,4,"GROUND"); st.transport_fault=true;
+        d=t.update(confirmed?3:6,st);
+        require(d.state==(confirmed?"LANDED":"FAULT"));
+        require(d.action==(confirmed?"WAIT":"OPERATOR_REQUIRED"));
+    }
     std::cout << "Safety checks passed\n";
 }
 

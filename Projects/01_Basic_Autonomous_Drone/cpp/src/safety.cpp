@@ -43,7 +43,6 @@ bool Supervisor::fresh(double timestamp,double now) const {
            now<=timestamp+limits_.telemetry_age;
 }
 SafetyDecision Supervisor::landing(double now,const Status& s,bool link,bool telemetry) {
-    if (land_sent_ && s.transport_fault) return fault("landing_transport_fault");
     // The exclusive deadline applies to the decision time, not the packet time.
     if (now-transition_at_>=limits_.transition_timeout) return fault("landing_unconfirmed");
     if (land_sent_ && telemetry && s.flight=="GROUND" &&
@@ -56,6 +55,8 @@ SafetyDecision Supervisor::landing(double now,const Status& s,bool link,bool tel
         land_sent_=true; land_command_at_=now;
         return emit("LAND",reason_);
     }
+    // A failed response is not ground evidence; alert and keep monitoring.
+    if (s.transport_fault) return emit("OPERATOR_REQUIRED","transport_fault_await_ground");
     return emit("WAIT","await_ground");
 }
 SafetyDecision Supervisor::begin_landing(double now,const Status& s,bool link,bool telemetry,

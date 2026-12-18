@@ -16,7 +16,7 @@ from dronevision.markers import load_camera
 from dronevision.mission import load_route
 from dronevision.mission_vision import sample_from_frames
 from dronevision.safety import Limits, Status, dispatch_inputs_fresh
-from dronevision.tello_io import TelloIO
+from dronevision.tello_io import TelloIO, report_command_faults
 
 
 class Decoder:
@@ -135,6 +135,7 @@ def run(args):
     abort = False
     log = None
     recorded = -1.0
+    reported_faults = set()
     limits = Limits()
     try:
         io = TelloIO()
@@ -175,10 +176,14 @@ def run(args):
                 recorded = io.state_at
                 log.write(json.dumps({"at": recorded, "packet": io.state_packet.decode("ascii")})
                           +"\n")
+            if log is not None and io.state_rejected:
+                log.write(json.dumps({"at": monotonic(), "telemetry_rejected": True})+"\n")
+            report_command_faults(io, reported_faults, log)
             now = monotonic()
             if image is not None and image.shape != (camera.height, camera.width, 3):
                 seq, stamp, image = -1, -1.0, None
-            status = Status(io.battery, io.state_at, io.state_at, flight, seq, stamp,
+            battery = io.battery if io.state_packet is not None else -1
+            status = Status(battery, io.state_at, io.state_at, flight, seq, stamp,
                             now-heartbeat <= 2, area, area, abort, io.fault, observed)
             f = executor.submit(engine.step, now, status, start, image)
             state, action, reason, mission, waypoint, command = f.result(timeout=.20)
@@ -206,6 +211,10 @@ def run(args):
                             log.write(json.dumps({
                                 "at": recorded, "packet": io.state_packet.decode("ascii")
                             })+"\n")
+                        if io.state_rejected:
+                            log.write(json.dumps({"at": monotonic(), "telemetry_rejected": True})
+                                      +"\n")
+                        report_command_faults(io, reported_faults, log)
                         sleep(.08)
                 break
             if state == "FAULT" or action == "OPERATOR_REQUIRED":
@@ -234,6 +243,11 @@ def run(args):
             else:
                 print("Ground NOT confirmed. Operator must recover the aircraft.")
             io.close()
+            try:
+                report_command_faults(io, reported_faults, log)
+            except OSError as exc:
+                error = exc
+                print(f"Could not record transport failure: {exc}")
         if log is not None:
             log.close()
         if decoder is not None:
@@ -241,7 +255,8 @@ def run(args):
         engine.close()
         executor.shutdown(wait=False, cancel_futures=True)
         cv2.destroyAllWindows()
-    return 0 if error is None and (grounded or io is None or not io.takeoff_sent) else 1
+    return 0 if (error is None and (io is None or not io.fault)
+                 and (grounded or io is None or not io.takeoff_sent)) else 1
 
 
 def main():
