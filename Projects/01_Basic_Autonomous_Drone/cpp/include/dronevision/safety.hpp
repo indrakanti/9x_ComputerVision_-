@@ -25,6 +25,8 @@ struct Status {
     std::int64_t frame_sequence;
     double frame_at;
     bool operator_ok=false,clearance_ok=false,landing_ok=false,abort=false,transport_fault=false;
+    // nullopt asserts synchronous observation at telemetry_at (offline samples).
+    // Hardware adapters must supply the independent timestamp, or -1 if unknown.
     std::optional<double> flight_observed_at=std::nullopt;
 };
 struct SafetyDecision {
@@ -52,3 +54,4 @@ private:
     bool land_sent_=false;
 };
 }
+

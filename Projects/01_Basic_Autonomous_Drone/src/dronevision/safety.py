@@ -51,7 +51,12 @@ class Request:
 
 @dataclass(frozen=True)
 class Status:
-    """All times in the same monotonic domain; GROUND is an observation, not an ACK."""
+    """All times in the same monotonic domain; GROUND is an observation, not an ACK.
+
+    If flight_observed_at is None, the caller asserts that flight was observed
+    at telemetry_at (e.g. a synchronous offline sample). Hardware adapters
+    must supply the actual independent observation time, including -1 if unknown.
+    """
     battery: int
     telemetry_at: float
     link_at: float
@@ -64,6 +69,20 @@ class Status:
     abort: bool = False
     transport_fault: bool = False
     flight_observed_at: float | None = None
+
+
+def timestamp_fresh(timestamp: float, now: float, age: float) -> bool:
+    return isfinite(timestamp) and isfinite(now) and 0 <= timestamp <= now <= timestamp+age
+
+
+def dispatch_inputs_fresh(now: float, status: Status, limits: Limits) -> bool:
+    """Recheck timestamps at live dispatch, not merely at controller evaluation."""
+    observed = status.flight_observed_at
+    return (observed is not None
+            and timestamp_fresh(observed, now, limits.telemetry_age)
+            and timestamp_fresh(status.telemetry_at, now, limits.telemetry_age)
+            and timestamp_fresh(status.link_at, now, limits.telemetry_age)
+            and timestamp_fresh(status.frame_at, now, limits.frame_age))
 
 
 @dataclass(frozen=True)
@@ -109,7 +128,7 @@ class Supervisor:
         return self.emit("OPERATOR_REQUIRED", reason)
 
     def fresh(self, timestamp: float, now: float) -> bool:
-        return isfinite(timestamp) and 0 <= timestamp <= now <= timestamp+self.limits.telemetry_age
+        return timestamp_fresh(timestamp, now, self.limits.telemetry_age)
 
     @staticmethod
     def observed(status: Status) -> float:
@@ -120,12 +139,14 @@ class Supervisor:
                 telemetry: bool) -> SafetyDecision:
         if self.land_sent and status.transport_fault:
             return self.fault("landing_transport_fault")
-        if (self.land_sent and telemetry and status.flight == "GROUND"
-                and self.land_command_at < self.observed(status) <= now):
-            self.state = "LANDED"
-            return self.emit("WAIT", "ground_confirmed")
+        # The exclusive deadline applies to the decision time, not the packet time.
         if now-self.transition_at >= self.limits.transition_timeout:
             return self.fault("landing_unconfirmed")
+        if (self.land_sent and telemetry and status.flight == "GROUND"
+                and self.land_command_at < self.observed(status)
+                and self.fresh(self.observed(status), now)):
+            self.state = "LANDED"
+            return self.emit("WAIT", "ground_confirmed")
         if not link or not status.landing_ok:
             return self.emit("OPERATOR_REQUIRED", "landing_link_or_area_unavailable")
         if not self.land_sent:
@@ -156,6 +177,8 @@ class Supervisor:
             isinstance(status.battery, int) and 0 <= status.battery <= 100
             and status.flight in ("GROUND", "AIRBORNE", "UNKNOWN")
         )
+        observed_at = self.observed(status)
+        flight_fresh = self.fresh(observed_at, now)
         frame = self.gate.accept(status.frame_sequence, status.frame_at, now)
         if self.state == "LANDING":
             return self.landing(now, status, link, telemetry)
@@ -165,7 +188,7 @@ class Supervisor:
             if request.action != "TAKEOFF":
                 return self.emit("WAIT", "disarmed")
             if not (link and telemetry and frame and status.flight == "GROUND"
-                    and self.fresh(self.observed(status), now)
+                    and flight_fresh
                     and status.battery >= self.limits.takeoff_battery and status.operator_ok
                     and status.clearance_ok and status.landing_ok
                     and not status.abort and not status.transport_fault):
@@ -193,11 +216,11 @@ class Supervisor:
         if self.state == "TAKING_OFF":
             if now-self.transition_at >= self.limits.transition_timeout:
                 return self.begin_landing(now, status, link, telemetry, "takeoff_unconfirmed")
-            if status.flight == "AIRBORNE" and self.transition_at < self.observed(status) <= now:
+            if status.flight == "AIRBORNE" and flight_fresh and self.transition_at < observed_at:
                 self.state = "ACTIVE"
                 return self.emit("HOLD", "airborne_confirmed")
             return self.emit("WAIT", "await_airborne")
-        if status.flight != "AIRBORNE":
+        if status.flight != "AIRBORNE" or not flight_fresh or observed_at <= self.flight_at:
             return self.begin_landing(now, status, link, telemetry, "flight_state_uncertain")
         if not frame:
             if self.loss_at is None:
@@ -215,3 +238,4 @@ class Supervisor:
         except ValueError:
             return self.emit("HOLD", "rc_invalid")
         return self.emit("RC", "bounded_motion", rc)
+

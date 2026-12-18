@@ -44,11 +44,13 @@ bool Supervisor::fresh(double timestamp,double now) const {
 }
 SafetyDecision Supervisor::landing(double now,const Status& s,bool link,bool telemetry) {
     if (land_sent_ && s.transport_fault) return fault("landing_transport_fault");
-    if (land_sent_ && telemetry && s.flight=="GROUND" && observed(s)>land_command_at_ && observed(s)<=now) {
+    // The exclusive deadline applies to the decision time, not the packet time.
+    if (now-transition_at_>=limits_.transition_timeout) return fault("landing_unconfirmed");
+    if (land_sent_ && telemetry && s.flight=="GROUND" &&
+        observed(s)>land_command_at_ && fresh(observed(s),now)) {
         state_="LANDED";
         return emit("WAIT","ground_confirmed");
     }
-    if (now-transition_at_>=limits_.transition_timeout) return fault("landing_unconfirmed");
     if (!link || !s.landing_ok) return emit("OPERATOR_REQUIRED","landing_link_or_area_unavailable");
     if (!land_sent_) {
         land_sent_=true; land_command_at_=now;
@@ -69,6 +71,8 @@ SafetyDecision Supervisor::update(double now,const Status& s,const Request& requ
     const bool link=fresh(s.link_at,now);
     const bool telemetry=fresh(s.telemetry_at,now) && s.battery>=0 && s.battery<=100 &&
         (s.flight=="GROUND" || s.flight=="AIRBORNE" || s.flight=="UNKNOWN");
+    const double observed_at=observed(s);
+    const bool flight_fresh=fresh(observed_at,now);
     const bool frame=gate_.accept(s.frame_sequence,s.frame_at,now);
     if (state_=="LANDING") return landing(now,s,link,telemetry);
     if (state_=="DISARMED") {
@@ -76,7 +80,7 @@ SafetyDecision Supervisor::update(double now,const Status& s,const Request& requ
             return begin_landing(now,s,link,telemetry,"unexpected_airborne");
         if (request.action!="TAKEOFF") return emit("WAIT","disarmed");
         if (!(link && telemetry && frame && s.flight=="GROUND" &&
-              fresh(observed(s),now) && s.battery>=limits_.takeoff_battery && s.operator_ok && s.clearance_ok && s.landing_ok &&
+              flight_fresh && s.battery>=limits_.takeoff_battery && s.operator_ok && s.clearance_ok && s.landing_ok &&
               !s.abort && !s.transport_fault)) return emit("WAIT","preflight_rejected");
         state_="TAKING_OFF"; transition_at_=flight_at_=now;
         return emit("TAKEOFF","preflight_passed");
@@ -93,10 +97,14 @@ SafetyDecision Supervisor::update(double now,const Status& s,const Request& requ
     if (state_=="TAKING_OFF") {
         if (now-transition_at_>=limits_.transition_timeout)
             return begin_landing(now,s,link,telemetry,"takeoff_unconfirmed");
-        if (s.flight=="AIRBORNE" && observed(s)>transition_at_ && observed(s)<=now) { state_="ACTIVE"; return emit("HOLD","airborne_confirmed"); }
+        if (s.flight=="AIRBORNE" && flight_fresh && observed_at>transition_at_) {
+            state_="ACTIVE";
+            return emit("HOLD","airborne_confirmed");
+        }
         return emit("WAIT","await_airborne");
     }
-    if (s.flight!="AIRBORNE") return begin_landing(now,s,link,telemetry,"flight_state_uncertain");
+    if (s.flight!="AIRBORNE" || !flight_fresh || observed_at<=flight_at_)
+        return begin_landing(now,s,link,telemetry,"flight_state_uncertain");
     if (!frame) {
         if (!loss_at_) loss_at_=now;
         if (now-*loss_at_>=limits_.frame_loss) return begin_landing(now,s,link,telemetry,"frame_timeout");
@@ -109,3 +117,4 @@ SafetyDecision Supervisor::update(double now,const Status& s,const Request& requ
     catch (const std::invalid_argument&) { return emit("HOLD","rc_invalid"); }
 }
 }
+

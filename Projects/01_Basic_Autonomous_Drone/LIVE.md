@@ -60,7 +60,12 @@ The flags enable the host only; no automatic takeoff. The operator must see a
 clear area and approve it with c, keep supervision current with SPACE (at least
 every two seconds), visually confirm grounded with g, and press t within one
 second of g. If preflight fails, no launch. Press a only upon actual observed
-airborne state. Press l or q to request landing; press g only after observed
+airborne state and refresh that independent observation within one second for
+as long as the aircraft is actually airborne. If an observation expires, the
+supervisor requests landing; refreshing battery telemetry or SPACE does not
+refresh flight evidence. Never hold/repeat a key without observing the aircraft.
+If these practice inputs cannot be maintained safely, do not arm. Press l or q
+to request landing; press g only after observed
 touchdown. Press x to revoke area clearance, which requires operator recovery
 rather than pretending a landing is safe. Escape requests landing after launch.
 Do not exit on the assumption a command was delivered.
@@ -104,3 +109,4 @@ For instructor-supervised physical evidence capture, optionally add
 actual transition-send times; it does not provide independent ground truth.
 See [HANDS_OFF.md](HANDS_OFF.md) for annotation and review. The separate
 experimental hands-off host never uses practice heartbeat keys.
+

@@ -15,7 +15,7 @@ from dronevision.leader_vision import LeaderEngine
 from dronevision.markers import load_camera
 from dronevision.mission import load_route
 from dronevision.mission_vision import sample_from_frames
-from dronevision.safety import Status
+from dronevision.safety import Limits, Status, dispatch_inputs_fresh
 from dronevision.tello_io import TelloIO
 
 
@@ -135,6 +135,7 @@ def run(args):
     abort = False
     log = None
     recorded = -1.0
+    limits = Limits()
     try:
         io = TelloIO()
         io.setup("command")
@@ -145,6 +146,7 @@ def run(args):
         decoder = Decoder()
         print("c approve clear flight/landing area; x revoke; SPACE supervision heartbeat")
         print("g confirm visually grounded; a confirm visually airborne; t arm; l/q land")
+        print("Refresh a within one second while airborne; stale observation requests land.")
         while True:
             seq, stamp, image = decoder.read()
             if image is not None:
@@ -181,10 +183,13 @@ def run(args):
             f = executor.submit(engine.step, now, status, start, image)
             state, action, reason, mission, waypoint, command = f.result(timeout=.20)
             print(state, action, reason, mission, waypoint, flush=True)
-            # Never dispatch delayed motion based on stale decode metadata.
-            if command.startswith("rc ") and monotonic()-stamp > .25:
+            # Recheck independent timestamps after processing, immediately before send.
+            dispatch_now = monotonic()
+            fresh = (dispatch_inputs_fresh(dispatch_now, status, limits)
+                     and 0 <= dispatch_now-heartbeat <= 2)
+            if command.startswith("rc ") and not fresh:
                 command = "rc 0 0 0 0"
-            if command == "takeoff" and monotonic()-stamp > .25:
+            if command == "takeoff" and not fresh:
                 raise RuntimeError("Preflight became stale before dispatch")
             io.emit(command)
             if log is not None and command in ("takeoff", "land"):
@@ -258,3 +263,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
